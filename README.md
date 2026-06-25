@@ -1,4 +1,20 @@
-FastAAI v2 updates the concept of FastAAI developed originally by Kenji Gerhardt, Carlos Ruiz-Perez, and Miguel Rodriguez-Rojas. The original FastAAI can be fount at https://github.com/cruizperez/FastAAI.
+# FastAAI v2 — BRC Container Fork
+
+This repository is a fork of [KGerhardt/fastaaiv2](https://github.com/KGerhardt/fastaaiv2), maintained by the NC State Bioinformatics Research Center (BRC) for use as an Apptainer/Singularity container on the Hazel HPC cluster. The container packages FastAAI v2 with all required dependencies (pyrodigal, pyhmmer, numpy) so it can run in an isolated, reproducible environment without manual conda setup.
+
+## Changes from Upstream
+
+The following bugs were fixed relative to the upstream source to restore compatibility with current dependency versions:
+
+**NumPy 2.0 compatibility (`fastaai_query.py`, `supports/crystal_loader.py`)**
+All uses of the deprecated `np.float_` alias were replaced with `np.float64`. `np.float_` was removed in NumPy 2.0 and raises an `AttributeError` on any modern NumPy installation.
+
+**pyhmmer API compatibility (`supports/pyhmmer_manager.py`)**
+`hit.name` and `hit.best_domain.alignment.hmm_accession` are now decoded defensively — calling `.decode()` only when the value is `bytes`, not when it is already a `str`. Newer versions of pyhmmer return these fields as `str` directly, causing a crash when `.decode()` was called unconditionally.
+
+---
+
+FastAAI v2 updates the concept of FastAAI developed originally by Kenji Gerhardt, Carlos Ruiz-Perez, and Miguel Rodriguez-Rojas. The original FastAAI can be found at https://github.com/cruizperez/FastAAI.
 
 FastAAI is an ultrafast estimator of whole-genome aggregate amino acid identity, abbreviated as "AAI." AAI is a metric for assessing genome relatedness for moderately to deeply divergent organisms, resolving relationships betwen the phylum and genus levels. However, the calculation of AAI using alignment-based methods such as BLAST or DIAMOND is now too slow to reasonably calculate AAI for comparisons involving modern collections of genomes. FastAAI and FastAAI v2 accurately estimate AAI orders of magnitude more quickly than alignment-based approaches, eliminating this bottleneck. FastAAI achieves this through identifying universally shared, single-copy, protein coding genes (abbreviated as single-copy proteins or SCPs) and comparing genomes over only these shared proteins using the Jaccard similarity index of shared amino acid tetramers. The Jaccard indices of each shared SCP between two genomes are averaged to produce a final point estimate of AAI. This comparsion, while computationally simple, accurately estimates AAI.
 
