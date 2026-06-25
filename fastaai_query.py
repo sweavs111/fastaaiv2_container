@@ -442,7 +442,7 @@ class fastaai_db_target:
 				self.aai_models[scpid][c1][c2] = [[], [], []]
 
 			
-			next_rule = np.array([weight, jacc_int, jacc_slope, minlen, lendiff, minscore, scorediff], dtype = np.float_)	
+			next_rule = np.array([weight, jacc_int, jacc_slope, minlen, lendiff, minscore, scorediff], dtype = np.float64)	
 			self.aai_models[scpid][c1][c2][0].append(lb)
 			self.aai_models[scpid][c1][c2][1].append(hb)
 			self.aai_models[scpid][c1][c2][2].append(next_rule)
@@ -454,9 +454,9 @@ class fastaai_db_target:
 
 			for c1 in self.aai_models[scpid]:
 				for c2 in self.aai_models[scpid][c1]:
-					self.aai_models[scpid][c1][c2][0] = np.array(self.aai_models[scpid][c1][c2][0], dtype = np.float_)
-					self.aai_models[scpid][c1][c2][1] = np.array(self.aai_models[scpid][c1][c2][1], dtype = np.float_)
-					self.aai_models[scpid][c1][c2][2] = np.vstack(self.aai_models[scpid][c1][c2][2], dtype = np.float_)
+					self.aai_models[scpid][c1][c2][0] = np.array(self.aai_models[scpid][c1][c2][0], dtype = np.float64)
+					self.aai_models[scpid][c1][c2][1] = np.array(self.aai_models[scpid][c1][c2][1], dtype = np.float64)
+					self.aai_models[scpid][c1][c2][2] = np.vstack(self.aai_models[scpid][c1][c2][2], dtype = np.float64)
 	
 	def classify_query_genomes(self, query_gak):
 		self.query_genome_classes = {}
@@ -495,7 +495,7 @@ def prep_target_genome_metadata(db_obj, accessions, starts_and_ends):
 	for scp in accessions:
 		scpid = db_obj.accession_index[scp]
 		arrs[scpid] = np.zeros(sz, dtype = np.int32)
-		gas_arrs[scpid] = np.zeros(sz, dtype = np.float_)
+		gas_arrs[scpid] = np.zeros(sz, dtype = np.float64)
 	for genomeid in db_obj.gak:
 		for scpid in db_obj.gak[genomeid]:
 			arrs[scpid][genomeid] = db_obj.gak[genomeid][scpid]
@@ -513,7 +513,7 @@ def prep_target_genome_metadata(db_obj, accessions, starts_and_ends):
 	numpyized_gak = np.vstack(numpyized_gak)
 	numpyized_gak = numpyized_gak.astype(np.int32)
 	numpyized_gas = np.vstack(numpyized_gas)
-	numpyized_gas = numpyized_gas.astype(np.float_)
+	numpyized_gas = numpyized_gas.astype(np.float64)
 	
 	presabs = numpyized_gak > 0
 	
@@ -547,7 +547,7 @@ def check_shared(names):
 	sm.close()
 	
 	sm = SharedMemory('target_gas')
-	arr = np.frombuffer(sm.buf, dtype = np.float_)
+	arr = np.frombuffer(sm.buf, dtype = np.float64)
 	target_gas = np.copy(arr)
 	arr = None
 	sm.close()
@@ -651,7 +651,7 @@ def check_shared(names):
 			tgak_slice = np.vstack(tgak_slice)
 			tpres_slice = np.vstack(tpres_slice)
 			tgas_slice = np.vstack(tgas_slice)
-			q_acc_scores = np.array(q_acc_scores, dtype = np.float_)
+			q_acc_scores = np.array(q_acc_scores, dtype = np.float64)
 			
 			shared_scp_ct = np.sum(tpres_slice, axis = 0)
 			
@@ -679,8 +679,8 @@ def check_shared(names):
 			for i, scp in zip(range(0, len(observed_scps)), observed_scps):
 				aai_model = aai_models[scp]
 				calculated_jaccs = jaccards[i]
-				transformed_aai = np.zeros(calculated_jaccs.shape, dtype = np.float_)
-				weights_vector = np.zeros(calculated_jaccs.shape, dtype = np.float_)
+				transformed_aai = np.zeros(calculated_jaccs.shape, dtype = np.float64)
+				weights_vector = np.zeros(calculated_jaccs.shape, dtype = np.float64)
 				
 				minscore_row = min_hmm_score[i]
 				scorediff_row = score_diff[i]
@@ -1000,7 +1000,7 @@ def run_fastaai_query():
 			memory_names.append('target_presabs')
 			
 			shared_memory = SharedMemory(name = 'target_gas', create=True, size = tgas.nbytes)
-			data = np.ndarray(tgas.shape, dtype = np.float_, buffer = shared_memory.buf)
+			data = np.ndarray(tgas.shape, dtype = np.float64, buffer = shared_memory.buf)
 			data[:] = tgas
 			shared_memories.append(shared_memory)
 			memory_names.append('target_gas')

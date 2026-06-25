@@ -121,7 +121,7 @@ class ravenous_crystal_lizard:
 			"base_20_tetras":self.proteome_seq[p]
 			'''
 			tetramers = np.array(as_json["SCPs"][protein]['base_20_tetras'], dtype = np.int32).tobytes()
-			score = np.float_(as_json["SCPs"][protein]['hmm_score'])
+			score = np.float64(as_json["SCPs"][protein]['hmm_score'])
 			acc = as_json["SCPs"][protein]['hmm_accession']
 			plen = as_json["SCPs"][protein]['protein_len']
 			tct = as_json["SCPs"][protein]['valid_tetramer_ct']

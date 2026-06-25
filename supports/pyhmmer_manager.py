@@ -125,8 +125,9 @@ class new_pyhmmer_manager:
 		
 		for model in top_hits:
 			for hit in model:
-				target_name = hit.name.decode()
-				query_acc = hit.best_domain.alignment.hmm_accession.decode()
+				target_name = hit.name if isinstance(hit.name, str) else hit.name.decode()
+				raw_acc = hit.best_domain.alignment.hmm_accession
+				query_acc = raw_acc if isinstance(raw_acc, str) else raw_acc.decode()
 				best_dom_score = hit.best_domain.alignment.domain.score
 
 				self.hmm_result_proteins.append(target_name)
